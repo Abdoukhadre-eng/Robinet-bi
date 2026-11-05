@@ -1,7 +1,7 @@
-// Robinet Bi : garde l'écran de démarrage et l'icône en cache.
-// Les données (Google Sheet) sont toujours lues en direct, jamais en cache.
-const CACHE = 'robinet-bi-v1';
-const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+// Robinet Bi : l'application s'ouvre même sans réseau.
+// Les chiffres sont gardés par l'application elle-même ; le Google Sheet reste la référence.
+const CACHE = 'robinet-bi-v2';
+const FICHIERS = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
@@ -12,12 +12,16 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // Apps Script : direct
-  // Réseau d'abord (pour recevoir les mises à jour), cache si hors ligne
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET') return;                       // envoi des données : direct
+  const local = url.origin === self.location.origin;
+  const police = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (!local && !police) return;
+  // Réseau d'abord (mises à jour), copie gardée pour le hors connexion
   e.respondWith(
-    fetch(e.request)
-      .then(r => { const copie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
+    fetch(req).then(r => {
+      if (r.ok || r.type === 'opaque') { const copie = r.clone(); caches.open(CACHE).then(c => c.put(req, copie)); }
+      return r;
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || (local ? caches.match('index.html') : undefined)))
   );
 });

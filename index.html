@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Robinet Bi</title>
 <meta name="description" content="Cotisations du groupe Robinet Bi — conçu et développé par Abdoukhadre Boye">
 <meta name="theme-color" content="#0b5563">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,67 +11,276 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Robinet Bi">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Robinet Bi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
-  /* Une seule page : écran de démarrage, puis le tableau de bord Apps Script en plein écran. */
-  :root{--deep:#0b5563;--deep2:#11949c;--sun:#ffc63d;--ink:#ffffff;--soft:#cdf1f0}
-  html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#eaf7f6;opacity:0;transition:opacity .3s}
-  #app.on{opacity:1}
-  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
-    background:linear-gradient(135deg,var(--deep),var(--deep2));padding:24px;text-align:center;transition:opacity .3s;z-index:2}
-  #splash.off{opacity:0;pointer-events:none}
-  #splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-  #splash h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.01em}
-  #splash p{margin:0;color:var(--soft);font-size:15px;max-width:320px;line-height:1.45}
-  .dots{display:flex;gap:7px}
-  .dots i{width:9px;height:9px;border-radius:50%;background:var(--sun);animation:b 1s infinite ease-in-out}
-  .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
-  @keyframes b{0%,80%,100%{transform:scale(.5);opacity:.5}40%{transform:scale(1);opacity:1}}
-  button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 20px;background:var(--sun);color:#3d2a00;cursor:pointer}
-  .foot{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:12.5px;color:var(--soft)}
-  [hidden]{display:none!important}
-  @media (prefers-reduced-motion:reduce){.dots i{animation:none}}
+body{margin:0}
+/* Layout : bandeau du groupe, 3 chiffres, puis la liste du mois (une ligne par membre, 3 boutons de paiement), reçu en fenêtre. */
+:root{
+  --bg:#eaf7f6; --panel:#ffffff; --panel2:#dff3f1; --ink:#0d2b33; --ink2:#35565e; --muted:#62868e;
+  --line:#cbe5e2; --accent:#0e9aa7; --accent-ink:#ffffff; --accent-soft:#d2f1f2;
+  --ok:#14975a; --ok-soft:#d6f6e3; --warn:#d97f00; --bad:#e04a3a; --bad-soft:#ffe0da;
+  --deep:#0b5563; --deep2:#11949c; --on-deep:#ffffff; --on-deep2:#cdf1f0; --sun:#ffc63d; --sun-ink:#3d2a00; --sun-soft:#fff2c9; --coral:#ff7a59;
+  --wave:#1aa3e0; --wave-soft:#dff3fc; --om:#f26b00; --om-soft:#ffead9; --cash:#14975a; --cash-soft:#d6f6e3;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Public Sans","Segoe UI",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#08191d; --panel:#0f262c; --panel2:#143238; --ink:#e3f4f5; --ink2:#b3d0d4; --muted:#7fa2a8;
+  --line:#21444b; --accent:#36c8d4; --accent-ink:#04262b; --accent-soft:#11414a;
+  --ok:#47d18a; --ok-soft:#123a27; --warn:#f2b046; --bad:#ff806f; --bad-soft:#40201b;
+  --deep:#0a3d47; --deep2:#0e6b73; --on-deep:#ffffff; --on-deep2:#bfe9ea; --sun:#f7c043; --sun-ink:#2e2000; --sun-soft:#3a3115; --coral:#ff8a6b;
+  --wave:#4cc0f0; --wave-soft:#103746; --om:#ff8c33; --om-soft:#40260f; --cash:#47d18a; --cash-soft:#123a27; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08191d; --panel:#0f262c; --panel2:#143238; --ink:#e3f4f5; --ink2:#b3d0d4; --muted:#7fa2a8;
+  --line:#21444b; --accent:#36c8d4; --accent-ink:#04262b; --accent-soft:#11414a;
+  --ok:#47d18a; --ok-soft:#123a27; --warn:#f2b046; --bad:#ff806f; --bad-soft:#40201b;
+  --deep:#0a3d47; --deep2:#0e6b73; --on-deep:#ffffff; --on-deep2:#bfe9ea; --sun:#f7c043; --sun-ink:#2e2000; --sun-soft:#3a3115; --coral:#ff8a6b;
+  --wave:#4cc0f0; --wave-soft:#103746; --om:#ff8c33; --om-soft:#40260f; --cash:#47d18a; --cash-soft:#123a27; color-scheme:dark}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.lab{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:var(--sun-ink)}
+.btn.link{border:0;background:none;padding:4px 6px;color:var(--muted);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.btn.link.sure{color:var(--bad)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+
+/* bandeau */
+.head{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--deep),var(--deep2));color:var(--on-deep);border-radius:18px;padding:20px 20px 30px;display:flex;flex-direction:column;gap:14px}
+.head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;opacity:.4;background:radial-gradient(circle at 10px -4px,transparent 12px,var(--sun) 13px) 0 0/20px 14px repeat-x}
+.head h1{font-size:clamp(30px,6vw,42px);font-weight:800;line-height:1}
+.head .lab{color:var(--on-deep2)}
+.drop{width:32px;height:32px;color:var(--sun);vertical-align:-3px;margin-right:6px}
+.mnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mnav button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:var(--on-deep);font-size:20px;font-weight:700;cursor:pointer;line-height:1}
+.mnav button:disabled{opacity:.35;cursor:default}
+.mnav .m{font-family:var(--f-display);font-size:22px;font-weight:600;min-width:170px;text-align:center}
+.mnav .tag{background:var(--sun);color:var(--sun-ink);border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.head .row1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+
+/* chiffres */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border:1px solid;border-top-width:5px;min-width:0}
+.kpi .v{font-family:var(--f-num);font-size:clamp(19px,3.6vw,26px);font-weight:600;line-height:1.15}
+.kpi .s{font-size:12.5px;color:var(--ink2)}
+.k1{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.k1 .lab,.k1 .s{color:inherit;opacity:.85}
+.k2{background:var(--ok-soft);border-color:var(--ok)}.k2 .v{color:var(--ok)}
+.k3{background:var(--bad-soft);border-color:var(--coral)}.k3 .v{color:var(--bad)}
+.bar{height:7px;border-radius:99px;background:var(--panel);overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+@media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}.k1{grid-column:1/-1}}
+
+/* liste du mois */
+.box{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;min-width:0}
+.bh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:var(--panel2);border-radius:10px 10px 0 0;border-bottom:1px solid var(--line)}
+.bh h2{font-size:18px}
+.bb{padding:4px 16px 12px}
+.mem{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mem:last-child{border-bottom:0}
+.mem .who{flex:1 1 180px;min-width:0;display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:var(--accent-soft);color:var(--deep2)}
+.mem.paid .av{background:var(--ok);color:#fff}
+.who b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{font-size:12.5px;color:var(--muted)}
+.who small.late{color:var(--bad);font-weight:600}
+.pay{display:flex;gap:6px;flex-wrap:wrap}
+.pm{border:1.5px solid;border-radius:10px;padding:7px 12px;font-weight:700;font-size:13.5px;cursor:pointer;background:var(--panel)}
+.pm.w{border-color:var(--wave);color:var(--wave)}.pm.w:hover{background:var(--wave-soft)}
+.pm.o{border-color:var(--om);color:var(--om)}.pm.o:hover{background:var(--om-soft)}
+.pm.c{border-color:var(--cash);color:var(--cash)}.pm.c:hover{background:var(--cash-soft)}
+.done{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip.ok{background:var(--ok);color:#fff}
+.chip.w{background:var(--wave-soft);color:var(--wave)}.chip.o{background:var(--om-soft);color:var(--om)}.chip.c{background:var(--cash-soft);color:var(--cash)}
+.chip.due{background:var(--bad-soft);color:var(--bad)}
+.empty{margin:12px 0;padding:22px 12px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.status{font-size:13.5px;color:var(--ink2);background:var(--sun-soft);border-radius:10px;padding:9px 12px}
+
+/* gestion */
+details.box>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--f-display);font-size:17px;font-weight:600}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::after{content:"＋";color:var(--accent);font-family:var(--f-body)}
+details.box[open]>summary::after{content:"－"}
+details.box[open]>summary{border-bottom:1px solid var(--line)}
+details.dep{border-top-color:var(--coral)}
+form.add{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
+form.add input{flex:1 1 160px}
+form.add input.n{flex:0 1 130px}
+.line{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.line:last-child{border-bottom:0}
+.line .g{flex:1;min-width:0}.line .g small{display:block;color:var(--muted);font-size:12.5px}
+.foot{font-size:12.5px;color:var(--muted);text-align:center}
+/* connexion */
+.login{max-width:440px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px;display:flex;flex-direction:column;gap:16px}
+.lcard{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--sun);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel2);border-radius:12px;padding:4px;gap:4px}
+.tabs button{border:0;border-radius:9px;padding:9px;font-weight:700;cursor:pointer;background:transparent;color:var(--ink2)}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--deep2);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.fld select,.fld input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;box-sizing:border-box}
+.fld input.pin{font-family:var(--f-num);font-size:24px;letter-spacing:.5em;text-align:center}
+.lmsg{font-size:13.5px;border-radius:10px;padding:9px 12px;background:var(--bad-soft);color:var(--bad)}
+.lmsg.info{background:var(--panel2);color:var(--ink2)}
+.lcard .btn.pri{padding:12px;font-size:15px}
+.head .btn.ghost{background:rgba(255,255,255,.16);border-color:transparent;color:var(--on-deep)}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+/* suivi par membre */
+.box.suivi{border-top-color:var(--sun)}
+.srow{display:flex;align-items:center;gap:10px 14px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px;flex-wrap:wrap}
+.srow:last-child{border-bottom:0}
+.srow:hover{background:var(--panel2)}
+.srow .who{flex:1 1 160px;min-width:0;display:flex;align-items:center;gap:10px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none}
+.dot.w{background:var(--wave);border-color:var(--wave)}.dot.o{background:var(--om);border-color:var(--om)}.dot.c{background:var(--cash);border-color:var(--cash)}
+.dot.due{border-color:var(--bad);border-style:dashed;background:var(--bad-soft)}
+.dot.fut{border-style:dotted}
+.stot{font-family:var(--f-num);font-size:13.5px;text-align:right;min-width:90px}
+.stot small{display:block;font-family:var(--f-body);font-size:12px}
+.fstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fstats div{background:var(--panel2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.fstats b{font-family:var(--f-num);font-size:18px}
+.fstats .bad b{color:var(--bad)}.fstats .ok b{color:var(--ok)}
+.fm{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fm:last-child{border-bottom:0}
+.fm .g{flex:1 1 130px;min-width:0}.fm .g b{display:block;font-weight:600;text-transform:capitalize}.fm .g small{color:var(--muted);font-size:12.5px}
+.dlg.wide{width:min(520px,100%)}
+
+/* fenêtres */
+.ov{position:fixed;inset:0;background:rgba(5,25,30,.55);display:flex;align-items:center;justify-content:center;z-index:20;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.dlg{background:var(--panel);border-radius:16px;padding:16px;width:min(440px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dlg h2{font-size:20px}
+.dlg img{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.big{font-family:var(--f-num);font-size:28px;font-weight:600;color:var(--deep2)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;font-weight:600;z-index:30;max-width:90vw;text-align:center}
+.chip.wait{background:var(--sun-soft);color:var(--sun-ink);border:1px dashed var(--warn)}
+.net{position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:10;font-size:13.5px;font-weight:600;border-radius:12px;padding:9px 14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.net.off{background:var(--ink);color:var(--bg)}
+.net.wait{background:var(--sun);color:var(--sun-ink)}
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-live="polite">
-  <img src="icon-192.png" alt="">
-  <h1>Robinet Bi</h1>
-  <p id="msg">Chargement des cotisations…</p>
-  <div class="dots" id="dots"><i></i><i></i><i></i></div>
-  <button type="button" id="retry" hidden>Réessayer</button>
+
+<div class="wrap" id="app">
+  <header class="head">
+    <div class="row1">
+      <div>
+        <div class="lab">Cotisations du groupe</div>
+        <h1><svg class="drop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c-.3 0-.6.2-.8.4C9.6 5 5.5 10.4 5.5 14.5a6.5 6.5 0 0 0 13 0c0-4.1-4.1-9.5-5.7-11.6a1 1 0 0 0-.8-.4Z"/></svg>Robinet Bi</h1>
+      </div>
+      <div class="hbtns"><button class="btn sun" type="button" id="recap">Copier le récap WhatsApp</button><button class="btn ghost" type="button" id="btnAdmin">Connexion trésorier</button></div>
+    </div>
+    <div class="mnav">
+      <button type="button" id="prev" aria-label="Mois précédent">‹</button>
+      <span class="m" id="mLab">novembre 2026</span>
+      <button type="button" id="next" aria-label="Mois suivant">›</button>
+      <span class="tag">2 000 FCFA / mois</span>
+      <span class="tag" id="limTag">Date limite : le 10</span>
+      <span class="tag" id="modeTag" style="background:rgba(255,255,255,.18);color:var(--on-deep)"></span>
+    </div>
+  </header>
+
+  <div class="net" id="net" role="status" aria-live="polite" hidden></div>
+  <div class="status" id="status" hidden></div>
+
+  <section class="kpis" aria-label="Chiffres du mois">
+    <div class="kpi k1"><span class="lab">En caisse</span><span class="v" id="kCaisse">—</span><span class="s" id="kCaisseS">total reçu depuis novembre</span></div>
+    <div class="kpi k2"><span class="lab">Ont payé</span><span class="v" id="kPaye">—</span><div class="bar"><i id="kBar" style="width:0"></i></div><span class="s" id="kPayeS">ce mois</span></div>
+    <div class="kpi k3"><span class="lab">Reste à recevoir</span><span class="v" id="kReste">—</span><span class="s" id="kResteS">ce mois</span></div>
+  </section>
+
+  <section class="box" aria-labelledby="tList">
+    <div class="bh"><h2 id="tList">Qui a payé ?</h2><span class="lab" id="listHelp">Touchez Wave, Orange Money ou Cash</span></div>
+    <div class="bb" id="list"><div class="empty">Chargement…</div></div>
+  </section>
+
+  <section class="box suivi" aria-labelledby="tSuivi">
+    <div class="bh"><h2 id="tSuivi">Suivi de chaque membre</h2><span class="lab">Touchez un membre pour sa fiche</span></div>
+    <div class="bb" id="suivi"><div class="empty">Chargement…</div></div>
+  </section>
+
+  <details class="box" id="gMem">
+    <summary>Membres du groupe <span class="lab" id="memCount" style="margin-left:auto"></span></summary>
+    <div class="bb">
+      <form class="add" id="fMem" hidden>
+        <input id="mNom" placeholder="Prénom et nom" required maxlength="60" autocomplete="off">
+        <input id="mTel" class="n" placeholder="Téléphone" maxlength="20" inputmode="tel" autocomplete="off">
+        <button class="btn pri" type="submit">Ajouter</button>
+      </form>
+      
+      <div id="memList"></div>
+    </div>
+  </details>
+
+  <details class="box dep" id="gDep">
+    <summary>Dépenses de la caisse <span class="lab num" id="depTot" style="margin-left:auto"></span></summary>
+    <div class="bb">
+      <form class="add" id="fDep" hidden>
+        <input id="dMotif" placeholder="Motif de la dépense" required maxlength="80" autocomplete="off">
+        <input id="dMontant" class="n" type="number" min="1" step="1" placeholder="Montant" required>
+        <button class="btn pri" type="submit">Ajouter</button>
+      </form>
+      <div id="depList"></div>
+    </div>
+  </details>
+
   <div class="foot">Conçu et développé par Abdoukhadre Boye</div>
 </div>
-<iframe id="app" title="Cotisations Robinet Bi" allow="clipboard-read; clipboard-write"></iframe>
 
-<script>
-  // ⬇️ SEULE LIGNE À MODIFIER : collez ici le lien /exec de votre déploiement Apps Script
-  const LIEN_EXEC = "https://script.google.com/macros/s/AKfycbzc6Ty60ay2xuU2SbDZRZlCr3WtkaWiudUjpe2mUyykZs9XIBIUvT2Woa66CrToTHz4/exec";
+<!-- confirmation du paiement -->
+<div class="ov" id="ovPay" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cT">
+    <div><div class="lab" id="cSub"></div><h2 id="cT"></h2></div>
+    <div class="big" id="cMontant">2 000 FCFA</div>
+    <div id="cMode"></div>
+    <div class="acts"><button class="btn" type="button" id="cNo">Retour</button><button class="btn pri" type="button" id="cYes">Confirmer le paiement</button></div>
+  </div>
+</div>
+<!-- reçu -->
+<div class="ov" id="ovRecu" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-label="Reçu de cotisation">
+    <img id="rImg" alt="Reçu de cotisation">
+    <div class="acts">
+      <button class="btn" type="button" id="rClose">Fermer</button>
+      <button class="btn" type="button" id="rTxt">Copier le texte</button>
+      <button class="btn pri" type="button" id="rDl" hidden>Télécharger l'image</button>
+    </div>
+    <div class="lab" style="text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px">Envoyez l'image ou le texte au membre sur WhatsApp.</div>
+  </div>
+</div>
+<!-- fiche d'un membre -->
+<div class="ov" id="ovFiche" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="fT">
+    <div style="display:flex;align-items:center;gap:10px"><span class="av" id="fAv"></span><div style="min-width:0"><h2 id="fT"></h2><div class="lab" id="fSub" style="text-transform:none;letter-spacing:0;font-weight:500;font-size:13px"></div></div></div>
+    <div class="fstats" id="fStats"></div>
+    <div id="fMois"></div>
+    <div class="acts"><button class="btn" type="button" id="fClose">Fermer</button><button class="btn pri" type="button" id="fTxt">Copier le relevé</button></div>
+  </div>
+</div>
+<!-- connexion trésorier -->
+<div class="ov" id="ovLog" hidden>
+  <form class="dlg" id="fLog" role="dialog" aria-modal="true" aria-labelledby="lgT">
+    <div><div class="lab">Réservé au trésorier</div><h2 id="lgT">Connexion trésorier</h2></div>
+    <label class="fld" for="lgPin">Code trésorier<input id="lgPin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"></label>
+    <div class="lmsg" id="lgMsg" hidden></div>
+    <div class="acts"><button class="btn" type="button" id="lgNo">Annuler</button><button class="btn pri" type="submit">Se connecter</button></div>
+  </form>
+</div>
+<div class="toast" id="toast" hidden></div>
+<canvas id="cv" width="720" height="1040" hidden></canvas>
 
-  const app = document.getElementById('app'), splash = document.getElementById('splash');
-  const msg = document.getElementById('msg'), dots = document.getElementById('dots'), retry = document.getElementById('retry');
-
-  function erreur(t){ msg.textContent = t; dots.hidden = true; retry.hidden = false; splash.classList.remove('off'); }
-  function lancer(){
-    if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(LIEN_EXEC)) {
-      erreur("Lien de l'application manquant : collez le lien /exec dans index.html (ligne LIEN_EXEC).");
-      retry.hidden = true; return;
-    }
-    if (!navigator.onLine) { erreur("Pas de connexion Internet. Vérifiez vos données mobiles ou le Wi-Fi, puis réessayez."); return; }
-    msg.textContent = 'Chargement des cotisations…'; dots.hidden = false; retry.hidden = true;
-    app.classList.remove('on');
-    app.src = LIEN_EXEC + (LIEN_EXEC.includes('?') ? '&' : '?') + 't=' + Date.now();
-    const garde = setTimeout(() => erreur("Le chargement prend du temps. Vérifiez votre connexion puis réessayez."), 25000);
-    app.onload = () => { clearTimeout(garde); app.classList.add('on'); splash.classList.add('off'); };
-  }
-  retry.onclick = lancer;
-  window.addEventListener('online', () => { if (!retry.hidden) lancer(); });
-  lancer();
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  }
-</script>
+<script src="app.js"></script>
 </body>
 </html>
