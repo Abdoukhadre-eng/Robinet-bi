@@ -260,7 +260,7 @@ $('#recap').onclick=()=>{const k=S.mois,M=S.membres,ok=M.filter(m=>P(m.id,k)),ko
     .concat(ok.length?ok.map(m=>`• ${m.nom} (${(MODES[P(m.id,k).mode]||MODES.cash).l})`):['• personne pour l\'instant'],
       ['',`⏳ Pas encore payé (${ko.length}) :`],ko.length?ko.map(m=>'• '+m.nom):['• tout le monde a payé 👏'],
       ko.length?['',dep2?`⚠️ La date limite du ${lim} est passée : merci de régulariser au plus vite.`:`🙏 Merci de payer avant le ${lim}.`]:[],
-      ['',`💰 Caisse : ${F(enc-dep)}`,'',`📲 Suivi : ${location.origin+location.pathname}`]).join('\n');
+      ['',`💰 Caisse : ${F(enc-dep)}`]).join('\n');
   copier(t,'Récap copié : collez-le dans le groupe WhatsApp')};
 $('#fMem').onsubmit=e=>{e.preventDefault();const nom=$('#mNom').value.trim().replace(/\s+/g,' ');if(!nom)return;
   if(S.membres.some(m=>m.nom.toLowerCase()===nom.toLowerCase())){status(nom+' est déjà dans la liste.');return}

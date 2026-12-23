@@ -1,6 +1,6 @@
 // Robinet Bi : l'application s'ouvre même sans réseau.
 // Les chiffres sont gardés par l'application elle-même ; le Google Sheet reste la référence.
-const CACHE = 'robinet-bi-v2';
+const CACHE = 'robinet-bi-v3';
 const FICHIERS = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
